@@ -1,0 +1,42 @@
+BasedOnStyle: LLVM
+
+Language: C
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 80
+
+BreakBeforeBraces: Allman
+IndentCaseLabels: true
+NamespaceIndentation: None
+
+PointerAlignment: Right
+ReferenceAlignment: Pointer
+
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpaceBeforeAssignmentOperators: true
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignOperands: Align
+
+IndentPPDirectives: None
+IncludeBlocks: Regroup
+SortIncludes: CaseSensitive
+
+DerivePointerAlignment: false
+ReflowComments: Always
+MaxEmptyLinesToKeep: 1
+
+KeepEmptyLines:
+  AtEndOfFile: true
+  AtStartOfBlock: true
+  AtStartOfFile: false
