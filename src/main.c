@@ -31,5 +31,7 @@ int main(int argc, char **argv)
         free(args.input_path);
     }
 
+    reader_close(&reader);
+
     return 0;
 }

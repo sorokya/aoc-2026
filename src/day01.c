@@ -31,7 +31,7 @@ static int compare_occurrences_asc(const void *a, const void *b)
     return (x > y) - (x < y);
 }
 
-void day_01_star_01(AocReader *r)
+void day_01(AocReader *r, int (*comp)(const void *, const void *))
 {
     PairList list = {0};
     size_t length = 0;
@@ -45,7 +45,7 @@ void day_01_star_01(AocReader *r)
         for (size_t n = 0; n < length; ++n)
         {
             char c = r->buffer[n];
-            if (c == '\r' || c == '\n')
+            if (c == '\r' || c == '\n' || digit >= 10)
             {
                 char *end;
                 const long l = strtol(num, &end, 10);
@@ -56,7 +56,29 @@ void day_01_star_01(AocReader *r)
                 }
 
                 add_number(&list, (int)l);
+
                 memset(num, 0, digit);
+
+                if (digit >= 10)
+                {
+                    // Truncate
+                    for (;;)
+                    {
+                        if (c == '\r' && r->buffer[n + 1] == '\n')
+                        {
+                            n++;
+                            break;
+                        }
+
+                        if (c == '\n' || c == '\0')
+                        {
+                            break;
+                        }
+
+                        n++;
+                    }
+                }
+
                 digit = 0;
 
                 if (r->buffer[n + 1] == '\n')
@@ -89,7 +111,7 @@ void day_01_star_01(AocReader *r)
         return;
     }
 
-    qsort(list.pairs, list.length, sizeof(Pair), compare_occurrences_desc);
+    qsort(list.pairs, list.length, sizeof(Pair), comp);
 
     int answer = list.pairs[0].number;
     for (size_t i = 1; i < 3; ++i)
@@ -100,73 +122,14 @@ void day_01_star_01(AocReader *r)
     printf("Answer: %i\n", answer);
 }
 
+void day_01_star_01(AocReader *r)
+{
+    day_01(r, compare_occurrences_desc);
+}
+
 void day_01_star_02(AocReader *r)
 {
-    PairList list = {0};
-    size_t length = 0;
-    char num[10] = {0};
-    size_t digit = 0;
-
-    char end_of_number = 0;
-
-    while (reader_read(r, &length) == AOC_OK && length != 0)
-    {
-        for (size_t n = 0; n < length; ++n)
-        {
-            char c = r->buffer[n];
-            if (c == '\r' || c == '\n')
-            {
-                char *end;
-                const long l = strtol(num, &end, 10);
-                if (end == num)
-                {
-                    fprintf(stderr, "Failed to parse number\n");
-                    return;
-                }
-
-                add_number(&list, (int)l);
-                memset(num, 0, digit);
-                digit = 0;
-
-                if (r->buffer[n + 1] == '\n')
-                    n++;
-            }
-            else
-            {
-                num[digit] = c;
-                digit++;
-            }
-        }
-    }
-
-    if (digit != 0)
-    {
-        char *end;
-        const long l = strtol(num, &end, 10);
-        if (end == num)
-        {
-            fprintf(stderr, "Failed to parse number\n");
-            return;
-        }
-
-        add_number(&list, (int)l);
-    }
-
-    if (list.length < 3)
-    {
-        fprintf(stderr, "List has less than 3 numbers\n");
-        return;
-    }
-
-    qsort(list.pairs, list.length, sizeof(Pair), compare_occurrences_asc);
-
-    int answer = list.pairs[0].number;
-    for (size_t i = 1; i < 3; ++i)
-    {
-        answer *= list.pairs[i].number;
-    }
-
-    printf("Answer: %i\n", answer);
+    day_01(r, compare_occurrences_asc);
 }
 
 void add_number(PairList *list, int number)

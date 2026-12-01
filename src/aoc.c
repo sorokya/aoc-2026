@@ -61,7 +61,7 @@ AocArguments parse_arguments(int argc, char **argv)
             }
             i += 1;
         }
-        else
+        else if (argv[i][0] != '-')
         {
             args.input_path = malloc(strlen(argv[i]) + 1);
             if (args.input_path == NULL)

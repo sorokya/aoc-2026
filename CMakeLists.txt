@@ -1,5 +1,9 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.16)
 project(aoc C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 
 add_executable(aoc
   src/main.c
@@ -7,8 +11,8 @@ add_executable(aoc
   src/day01.c
 )
 
-set_target_properties(aoc PROPERTIES
-  C_STANDARD 99
-  C_STANDARD_REQUIRED ON
+target_compile_options(aoc PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+    -Wstrict-prototypes -Wmissing-prototypes -Wvla
 )
 
