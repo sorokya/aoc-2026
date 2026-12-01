@@ -3,6 +3,7 @@ project(aoc C)
 
 add_executable(aoc
   src/main.c
+  src/aoc.c
 )
 
 set_target_properties(aoc PROPERTIES
