@@ -1,8 +1,12 @@
 #include "aoc.h"
 
+#include <assert.h>
+#include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-int value_provided(int index, int argc, char *label)
+static int value_provided(int index, int argc, char *label)
 {
     if (index + 1 >= argc)
     {
@@ -13,7 +17,7 @@ int value_provided(int index, int argc, char *label)
     return 0;
 }
 
-AocStatus parse_day_star(const char *value, int *day, int *star)
+static AocStatus parse_day_star(const char *value, int *day, int *star)
 {
     if (!value)
         return AOC_PARSE_VALUE_NULL;

@@ -1,6 +1,7 @@
 #include "aoc.h"
 
-#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 typedef struct
 {
@@ -31,14 +32,12 @@ static int compare_occurrences_asc(const void *a, const void *b)
     return (x > y) - (x < y);
 }
 
-void day_01(AocReader *r, int (*comp)(const void *, const void *))
+static void day_01(AocReader *r, int (*comp)(const void *, const void *))
 {
     PairList list = {0};
     size_t length = 0;
     char num[10] = {0};
     size_t digit = 0;
-
-    char end_of_number = 0;
 
     while (reader_read(r, &length) == AOC_OK && length != 0)
     {

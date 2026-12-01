@@ -5,10 +5,11 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+file(GLOB SRC_FILES src/day*.c)
 add_executable(aoc
-  src/main.c
-  src/aoc.c
-  src/day01.c
+    src/main.c
+    src/aoc.c
+    ${SRC_FILES}
 )
 
 target_compile_options(aoc PRIVATE

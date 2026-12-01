@@ -1,6 +1,8 @@
 #include "aoc.h"
 #include "stdio.h"
 
+#include <stdlib.h>
+
 int main(int argc, char **argv)
 {
     printf("Advent of Code 2026!!!! C99 Edition!!!!\n\n");
