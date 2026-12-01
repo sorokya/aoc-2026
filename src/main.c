@@ -23,6 +23,9 @@ int main(int argc, char **argv)
     if (args.day == 1 && args.star == 1)
         day_01_star_01(&reader);
 
+    if (args.day == 1 && args.star == 2)
+        day_01_star_02(&reader);
+
     if (args.input_path != NULL)
     {
         free(args.input_path);

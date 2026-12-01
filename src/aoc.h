@@ -47,5 +47,6 @@ AocStatus reader_read(AocReader *r, size_t *bytes_read);
 void reader_close(AocReader *r);
 
 void day_01_star_01(AocReader *r);
+void day_01_star_02(AocReader *r);
 
 #endif
