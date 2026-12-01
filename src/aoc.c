@@ -51,18 +51,19 @@ AocArguments parse_arguments(int argc, char **argv)
 
     for (int i = 1; i < argc; ++i)
     {
-        if ((strcmp(argv[i], "--problem") == 0 || strcmp(argv[i], "-p")) &&
+        if ((strcmp(argv[i], "--problem") == 0 || strcmp(argv[i], "-p") == 0) &&
             value_provided(i, argc, argv[i]) == 0)
         {
-            args.status = parse_day_star(argv[i++], &args.day, &args.star);
+            args.status = parse_day_star(argv[i + 1], &args.day, &args.star);
             if (args.status != AOC_OK)
             {
                 return args;
             }
+            i += 1;
         }
         else
         {
-            args.input_path = malloc(strlen(argv[i] + 1));
+            args.input_path = malloc(strlen(argv[i]) + 1);
             if (args.input_path == NULL)
             {
                 args.status = AOC_ALLOCATION_FAIL;

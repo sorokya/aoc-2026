@@ -4,6 +4,7 @@ project(aoc C)
 add_executable(aoc
   src/main.c
   src/aoc.c
+  src/day01.c
 )
 
 set_target_properties(aoc PROPERTIES
