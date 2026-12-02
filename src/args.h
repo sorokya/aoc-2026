@@ -20,9 +20,7 @@ typedef struct AocArgsResult
     AocError error;
 } AocResultArgs;
 
-AOC_MUST_USE AocResultArgs aoc_args_ok(const AocArgs *args);
-AOC_MUST_USE AocResultArgs aoc_args_err(AocError err);
-AOC_MUST_USE AocResultArgs aoc_args_parse(usize argc, const char **argv);
-AOC_MUST_USE AocError aoc_args_free(AocArgs *args);
+AOC_MUST_USE AocResultArgs aoc_args_parse(int argc, char **argv);
+AOC_MUST_USE AocError aoc_args_free(AocArgs **args_ptr);
 
 #endif

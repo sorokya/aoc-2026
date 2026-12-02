@@ -11,6 +11,10 @@ typedef enum AocStatus
     AOC_NULL_ARGUMENT = 2,
     AOC_BAD_ARGUMENT = 3,
     AOC_INVALID_FORMAT = 4,
+    AOC_IO = 5,
+    AOC_EOF = 6,
+    AOC_PARSE_FAIL = 7,
+    AOC_BAD_INPUT = 8,
 } AocStatus;
 
 #define AOC_ERROR_DETAILS_SIZE 64

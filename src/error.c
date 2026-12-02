@@ -58,15 +58,23 @@ const char *aoc_status_name(AocStatus status)
     switch (status)
     {
         case AOC_OK:
-            return "ok";
+            return "OK";
         case AOC_OOM:
-            return "out of memory";
+            return "Out of memory";
         case AOC_NULL_ARGUMENT:
-            return "argument is NULL";
+            return "Null argument";
         case AOC_BAD_ARGUMENT:
-            return "argument is incorrect";
+            return "Bad argument";
         case AOC_INVALID_FORMAT:
-            return "input format is incorrect";
+            return "Invalid format";
+        case AOC_IO:
+            return "I/O";
+        case AOC_EOF:
+            return "End of file";
+        case AOC_PARSE_FAIL:
+            return "Parse failure";
+        case AOC_BAD_INPUT:
+            return "Ban input";
     }
 
     return "unknown error";

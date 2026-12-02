@@ -32,83 +32,34 @@ static int compare_occurrences_asc(const void *a, const void *b)
     return (x > y) - (x < y);
 }
 
-static void day_01(AocReader *r, int (*comp)(const void *, const void *))
+static AocError day_01(AocReader *reader,
+                       int (*comp)(const void *, const void *))
 {
     PairList list = {0};
-    size_t length = 0;
-    char num[10] = {0};
-    size_t digit = 0;
 
-    while (reader_read(r, &length) == AOC_OK && length != 0)
+    for (;;)
     {
-        for (size_t n = 0; n < length; ++n)
-        {
-            char c = r->buffer[n];
-            if (c == '\r' || c == '\n' || digit >= 10)
-            {
-                char *end;
-                const long l = strtol(num, &end, 10);
-                if (end == num)
-                {
-                    fprintf(stderr, "Failed to parse number\n");
-                    return;
-                }
+        AocResultRead result = aoc_reader_read_line(reader);
+        if (result.error.status == AOC_EOF)
+            break;
 
-                add_number(&list, (int)l);
+        if (AOC_FAILED(result.error))
+            return result.error;
 
-                memset(num, 0, digit);
-
-                if (digit >= 10)
-                {
-                    // Truncate
-                    for (;;)
-                    {
-                        if (c == '\r' && r->buffer[n + 1] == '\n')
-                        {
-                            n++;
-                            break;
-                        }
-
-                        if (c == '\n' || c == '\0')
-                        {
-                            break;
-                        }
-
-                        n++;
-                    }
-                }
-
-                digit = 0;
-
-                if (r->buffer[n + 1] == '\n')
-                    n++;
-            }
-            else
-            {
-                num[digit] = c;
-                digit++;
-            }
-        }
-    }
-
-    if (digit != 0)
-    {
+        const AocString *line = result.string;
         char *end;
-        const long l = strtol(num, &end, 10);
-        if (end == num)
+        const long l = strtol(line->value, &end, 10);
+        if (end == line->value)
         {
-            fprintf(stderr, "Failed to parse number\n");
-            return;
+            return aoc_errf(AOC_PARSE_FAIL,
+                            "day_01: failed to parse integer from %s",
+                            line->value);
         }
-
         add_number(&list, (int)l);
     }
 
     if (list.length < 3)
-    {
-        fprintf(stderr, "List has less than 3 numbers\n");
-        return;
-    }
+        return aoc_errf(AOC_BAD_INPUT, "day_01: list has less than 3 numbers");
 
     qsort(list.pairs, list.length, sizeof(Pair), comp);
 
@@ -119,16 +70,18 @@ static void day_01(AocReader *r, int (*comp)(const void *, const void *))
     }
 
     printf("Answer: %i\n", answer);
+
+    return aoc_ok();
 }
 
-void day_01_star_01(AocReader *r)
+AOC_MUST_USE AocError day_01_star_01(AocReader *reader)
 {
-    day_01(r, compare_occurrences_desc);
+    return day_01(reader, compare_occurrences_desc);
 }
 
-void day_01_star_02(AocReader *r)
+AOC_MUST_USE AocError day_01_star_02(AocReader *reader)
 {
-    day_01(r, compare_occurrences_asc);
+    return day_01(reader, compare_occurrences_asc);
 }
 
 void add_number(PairList *list, int number)

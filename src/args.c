@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-AOC_MUST_USE AocResultArgs aoc_args_ok(const AocArgs *args)
+static AOC_MUST_USE AocResultArgs aoc_args_ok(const AocArgs *args)
 {
     AocResultArgs result;
 
@@ -17,7 +17,7 @@ AOC_MUST_USE AocResultArgs aoc_args_ok(const AocArgs *args)
     return result;
 }
 
-AOC_MUST_USE AocResultArgs aoc_args_err(AocError error)
+static AOC_MUST_USE AocResultArgs aoc_args_err(AocError error)
 {
     AocResultArgs result;
 
@@ -27,17 +27,18 @@ AOC_MUST_USE AocResultArgs aoc_args_err(AocError error)
     return result;
 }
 
-AOC_MUST_USE AocResultArgs aoc_args_parse(usize argc, const char **argv)
+AOC_MUST_USE AocResultArgs aoc_args_parse(int argc, char **argv)
 {
     AocArgs *args = malloc(sizeof(AocArgs));
     if (args == NULL)
-        return aoc_args_err(aoc_err(AOC_OOM));
+        return aoc_args_err(
+            aoc_errf(AOC_OOM, "aoc_args_parse: Failed to allocate args"));
 
     args->input_path = NULL;
     args->day = 1;
     args->star = 1;
 
-    for (usize i = 1; i < argc; ++i)
+    for (int i = 1; i < argc; ++i)
     {
         if ((strcmp(argv[i], "--problem") == 0 || strcmp(argv[i], "-p") == 0) &&
             argc > i + 1)
@@ -92,7 +93,8 @@ AOC_MUST_USE AocResultArgs aoc_args_parse(usize argc, const char **argv)
             args->input_path = malloc(strlen(argv[i]) + 1);
             if (args->input_path == NULL)
             {
-                return aoc_args_err(aoc_err(AOC_OOM));
+                return aoc_args_err(aoc_errf(
+                    AOC_OOM, "aoc_args_parse: Failed to allocate input_path"));
             }
 
             strcpy(args->input_path, argv[i]);
@@ -102,15 +104,19 @@ AOC_MUST_USE AocResultArgs aoc_args_parse(usize argc, const char **argv)
     return aoc_args_ok(args);
 }
 
-AOC_MUST_USE AocError aoc_args_free(AocArgs *args)
+AOC_MUST_USE AocError aoc_args_free(AocArgs **args_ptr)
 {
-    if (!args)
-        return aoc_errf(AOC_NULL_ARGUMENT, "aoc_args_free: *args is NULL");
+    if (!args_ptr)
+        return aoc_errf(AOC_NULL_ARGUMENT, "aoc_args_free: args_ptr is NULL");
+
+    AocArgs *args = *args_ptr;
+    if (args == NULL)
+        return aoc_ok();
 
     free(args->input_path);
     free(args);
 
-    args = NULL;
+    *args_ptr = NULL;
 
     return aoc_ok();
 }

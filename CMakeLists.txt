@@ -10,7 +10,10 @@ set(CMAKE_C_EXTENSIONS OFF)
 file(GLOB SRC_FILES src/day*.c)
 add_executable(aoc
     src/main.c
-    src/aoc.c
+    src/args.c
+    src/reader.c
+    src/error.c
+    src/string.c
     ${SRC_FILES}
 )
 
