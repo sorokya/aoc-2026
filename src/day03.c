@@ -1,0 +1,165 @@
+#include "aoc.h"
+#include "error.h"
+#include "numbers.h"
+#include "reader.h"
+#include "string.h"
+
+#include <stdlib.h>
+
+#define FOREST_GROWTH 64
+
+typedef struct Coord
+{
+    i32 x;
+    i32 y;
+} Coord;
+
+static Coord coord(i32 x, i32 y)
+{
+    Coord c;
+    c.x = x;
+    c.y = y;
+    return c;
+}
+
+typedef struct Forest
+{
+    Coord *trees;
+    usize length;
+    usize capacity;
+    i32 width;
+    i32 height;
+} Forest;
+
+typedef struct AocResultForest
+{
+    AocError error;
+    Forest *forest;
+} AocResultForest;
+
+static AOC_MUST_USE AocResultForest forest_err(AocError error)
+{
+    AocResultForest result;
+    result.error = error;
+    result.forest = NULL;
+    return result;
+}
+
+static AOC_MUST_USE AocResultForest forest_ok(Forest *forest)
+{
+    AocResultForest result;
+    result.error = aoc_ok();
+    result.forest = forest;
+    return result;
+}
+
+static AOC_MUST_USE AocResultForest forest(void)
+{
+    Forest *forest = malloc(sizeof(Forest));
+    if (forest == NULL)
+        return forest_err(
+            aoc_errf(AOC_OOM, "forest: failed to allocate forest"));
+
+    forest->length = 0;
+    forest->capacity = FOREST_GROWTH;
+
+    forest->trees = malloc(sizeof(Coord) * forest->capacity);
+    if (forest->trees == NULL)
+        return forest_err(
+            aoc_errf(AOC_OOM, "forest: failed to allocate trees"));
+
+    return forest_ok(forest);
+}
+
+static AOC_MUST_USE AocError forest_add_tree(Forest *forest, Coord tree)
+{
+    if (forest == NULL)
+        return aoc_errf(AOC_NULL_ARGUMENT, "forest_add_tree: forest is NULL");
+
+    if (forest->length + 1 > forest->capacity)
+    {
+        usize new_cap = forest->capacity + FOREST_GROWTH;
+        Coord *tmp = realloc(forest->trees, new_cap);
+        if (tmp == NULL)
+            return aoc_errf(AOC_OOM, "forest_add_tree: failed to grow forest");
+
+        forest->capacity = new_cap;
+        forest->trees = tmp;
+    }
+
+    forest->trees[forest->length++] = tree;
+
+    if (tree.x > forest->width)
+        forest->width = tree.x;
+
+    if (tree.y > forest->height)
+        forest->height = tree.y;
+
+    return aoc_ok();
+}
+
+static void forest_free(Forest **forest_ptr)
+{
+    if (forest_ptr == NULL)
+        return;
+
+    Forest *forest = *forest_ptr;
+    free(forest->trees);
+    free(forest);
+    *forest_ptr = NULL;
+}
+
+AOC_MUST_USE AocError day_03_star_01(AocReader *reader)
+{
+    if (reader == NULL)
+        return aoc_errf(AOC_NULL_ARGUMENT, "day_03: reader is NULL");
+
+    AocResultForest forest_result = forest();
+
+    if (AOC_FAILED(forest_result.error))
+        return aoc_context(forest_result.error, "day_03");
+
+    Forest *forest = forest_result.forest;
+    AocError result = aoc_ok();
+
+    i32 y = 0;
+    for (;;)
+    {
+        AocResultRead read_result = aoc_reader_read_line(reader);
+        if (read_result.error.status == AOC_EOF)
+            break;
+
+        if (AOC_FAILED(read_result.error))
+        {
+            result = aoc_context(read_result.error, "day_03");
+            goto cleanup;
+        }
+
+        const AocString *line = read_result.string;
+        for (usize x = 0; x < line->length; ++x)
+        {
+            char c = line->value[x];
+            if (c == '#')
+            {
+                AocError error = forest_add_tree(forest, coord((i32)x, y));
+                if (AOC_FAILED(error))
+                {
+                    result = aoc_context(error, "day_03");
+                    goto cleanup;
+                }
+            }
+        }
+
+        ++y;
+    }
+
+    for (usize i = 0; i < forest->length; ++i)
+    {
+        printf("Tree at: %i,%i\n", forest->trees[i].x, forest->trees[i].y);
+    }
+
+cleanup:
+    forest_free(&forest);
+
+    return result;
+}

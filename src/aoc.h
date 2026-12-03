@@ -8,5 +8,6 @@ AOC_MUST_USE AocError day_01_star_01(AocReader *reader);
 AOC_MUST_USE AocError day_01_star_02(AocReader *reader);
 AOC_MUST_USE AocError day_02_star_01(AocReader *reader);
 AOC_MUST_USE AocError day_02_star_02(AocReader *reader);
+AOC_MUST_USE AocError day_03_star_01(AocReader *reader);
 
 #endif

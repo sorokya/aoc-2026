@@ -40,6 +40,9 @@ int main(int argc, char **argv)
     if (args->day == 2 && args->star == 2)
         err = day_02_star_02(reader);
 
+    if (args->day == 3 && args->star == 1)
+        err = day_03_star_01(reader);
+
 cleanup:
     if (AOC_FAILED(err))
     {
