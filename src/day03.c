@@ -28,8 +28,6 @@ typedef struct Forest
     Coord *trees;
     usize length;
     usize capacity;
-    i32 width;
-    i32 height;
 } Forest;
 
 typedef struct AocResultForest
@@ -89,12 +87,6 @@ static AOC_MUST_USE AocError forest_add_tree(Forest *forest, Coord tree)
     }
 
     forest->trees[forest->length++] = tree;
-
-    if (tree.x > forest->width)
-        forest->width = tree.x;
-
-    if (tree.y > forest->height)
-        forest->height = tree.y;
 
     return aoc_ok();
 }
