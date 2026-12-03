@@ -122,7 +122,7 @@ static AOC_MUST_USE AocResultInt forest_contains(Forest *forest, Coord *coord)
     return aoc_int_ok(false);
 }
 
-AOC_MUST_USE AocError day_03_star_01(AocReader *reader)
+static AOC_MUST_USE AocError day_03(AocReader *reader, bool rotated)
 {
     if (reader == NULL)
         return aoc_errf(AOC_NULL_ARGUMENT, "day_03: reader is NULL");
@@ -199,6 +199,31 @@ AOC_MUST_USE AocError day_03_star_01(AocReader *reader)
                 if (bl_result.value && br_result.value)
                     ++squares;
             }
+            else if (rotated && tr.x > tl.x && tr.y > tl.y)
+            {
+                i32 dx = tr.x - tl.x;
+                i32 dy = tr.y - tl.y;
+
+                Coord bl = coord(tl.x - dy, tl.y + dx);
+                Coord br = coord(tr.x - dy, tr.y + dx);
+
+                AocResultInt bl_result = forest_contains(forest, &bl);
+                if (AOC_FAILED(bl_result.error))
+                {
+                    result = aoc_context(bl_result.error, "day_03");
+                    goto cleanup;
+                }
+
+                AocResultInt br_result = forest_contains(forest, &br);
+                if (AOC_FAILED(br_result.error))
+                {
+                    result = aoc_context(br_result.error, "day_03");
+                    goto cleanup;
+                }
+
+                if (bl_result.value && br_result.value)
+                    ++squares;
+            }
         }
     }
 
@@ -208,4 +233,14 @@ cleanup:
     forest_free(&forest);
 
     return result;
+}
+
+AOC_MUST_USE AocError day_03_star_01(AocReader *reader)
+{
+    return day_03(reader, false);
+}
+
+AOC_MUST_USE AocError day_03_star_02(AocReader *reader)
+{
+    return day_03(reader, true);
 }
