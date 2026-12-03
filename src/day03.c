@@ -64,8 +64,11 @@ static AOC_MUST_USE AocResultForest forest(void)
 
     forest->trees = malloc(sizeof(Coord) * forest->capacity);
     if (forest->trees == NULL)
+    {
+        free(forest);
         return forest_err(
             aoc_errf(AOC_OOM, "forest: failed to allocate trees"));
+    }
 
     return forest_ok(forest);
 }
@@ -97,7 +100,9 @@ static void forest_free(Forest **forest_ptr)
         return;
 
     Forest *forest = *forest_ptr;
-    free(forest->trees);
+    if (forest != NULL)
+        free(forest->trees);
+
     free(forest);
     *forest_ptr = NULL;
 }

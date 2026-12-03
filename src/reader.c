@@ -3,8 +3,8 @@
 #include "error.h"
 #include "string.h"
 
-#include <_stdio.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 static AOC_MUST_USE AocResultReader aoc_reader_ok(const AocReader *reader)

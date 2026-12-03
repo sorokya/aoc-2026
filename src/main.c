@@ -16,17 +16,26 @@ int main(int argc, char **argv)
     printf("Advent of Code 2026!!!! C99 Edition!!!!\n\n");
 
     AocResultArgs args_result = aoc_args_parse(argc, argv);
-    if (AOC_FAILED(args_result.error))
-        goto cleanup;
+    AocArgs *args = NULL;
+    AocReader *reader = NULL;
+    AocError err = aoc_ok();
 
-    AocArgs *args = (AocArgs *)args_result.args;
+    if (AOC_FAILED(args_result.error))
+    {
+        err = args_result.error;
+        goto cleanup;
+    }
+
+    args = (AocArgs *)args_result.args;
 
     AocResultReader reader_result = aoc_reader_open(args->input_path);
     if (AOC_FAILED(reader_result.error))
+    {
+        err = reader_result.error;
         goto cleanup;
+    }
 
-    AocReader *reader = (AocReader *)reader_result.reader;
-    AocError err = aoc_ok();
+    reader = (AocReader *)reader_result.reader;
 
     if (args->day == 1 && args->star == 1)
         err = day_01_star_01(reader);
@@ -43,9 +52,12 @@ int main(int argc, char **argv)
     if (args->day == 3 && args->star == 1)
         err = day_03_star_01(reader);
 
+    int result = 0;
+
 cleanup:
     if (AOC_FAILED(err))
     {
+        result = 1;
         log_error(err);
     }
 
@@ -61,9 +73,6 @@ cleanup:
         log_error(err);
     }
 
-    if (AOC_FAILED(err))
-        return 1;
-
-    return 0;
+    return result;
 }
 
