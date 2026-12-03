@@ -4,6 +4,7 @@
 #include "reader.h"
 #include "string.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 #define FOREST_GROWTH 64
@@ -79,7 +80,7 @@ static AOC_MUST_USE AocError forest_add_tree(Forest *forest, Coord tree)
     if (forest->length + 1 > forest->capacity)
     {
         usize new_cap = forest->capacity + FOREST_GROWTH;
-        Coord *tmp = realloc(forest->trees, new_cap);
+        Coord *tmp = realloc(forest->trees, new_cap * sizeof(Coord));
         if (tmp == NULL)
             return aoc_errf(AOC_OOM, "forest_add_tree: failed to grow forest");
 
@@ -107,6 +108,21 @@ static void forest_free(Forest **forest_ptr)
     free(forest->trees);
     free(forest);
     *forest_ptr = NULL;
+}
+
+static AOC_MUST_USE AocResultInt forest_contains(Forest *forest, Coord *coord)
+{
+    if (forest == NULL)
+        return aoc_int_err(
+            aoc_errf(AOC_NULL_ARGUMENT, "forest_contains: forest is NULL"));
+
+    for (usize i = 0; i < forest->length; ++i)
+    {
+        if (forest->trees[i].x == coord->x && forest->trees[i].y == coord->y)
+            return aoc_int_ok(true);
+    }
+
+    return aoc_int_ok(false);
 }
 
 AOC_MUST_USE AocError day_03_star_01(AocReader *reader)
@@ -153,10 +169,43 @@ AOC_MUST_USE AocError day_03_star_01(AocReader *reader)
         ++y;
     }
 
+    i32 squares = 0;
+
     for (usize i = 0; i < forest->length; ++i)
     {
-        printf("Tree at: %i,%i\n", forest->trees[i].x, forest->trees[i].y);
+        for (usize n = 0; n < forest->length; ++n)
+        {
+            Coord tl = forest->trees[i];
+            Coord tr = forest->trees[n];
+
+            if (tl.y == tr.y && tr.x > tl.x)
+            {
+                i32 side = tr.x - tl.x;
+
+                Coord bl = coord(tl.x, tl.y + side);
+                Coord br = coord(tr.x, tl.y + side);
+
+                AocResultInt bl_result = forest_contains(forest, &bl);
+                if (AOC_FAILED(bl_result.error))
+                {
+                    result = aoc_context(bl_result.error, "day_03");
+                    goto cleanup;
+                }
+
+                AocResultInt br_result = forest_contains(forest, &br);
+                if (AOC_FAILED(br_result.error))
+                {
+                    result = aoc_context(br_result.error, "day_03");
+                    goto cleanup;
+                }
+
+                if (bl_result.value && br_result.value)
+                    ++squares;
+            }
+        }
     }
+
+    printf("Squares: %i\n", squares);
 
 cleanup:
     forest_free(&forest);
