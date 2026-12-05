@@ -267,3 +267,111 @@ cleanup:
 
     return result;
 }
+
+AOC_MUST_USE AocError day_04_star_02(AocReader *reader)
+{
+    AocResultBarcodes result_barcodes = barcodes();
+
+    if (AOC_FAILED(result_barcodes.error))
+        return aoc_context(result_barcodes.error, "day_04");
+
+    Barcodes *barcodes = result_barcodes.barcodes;
+    AocError result = aoc_ok();
+    AocResultString string_result = aoc_string_new();
+    if (AOC_FAILED(string_result.error))
+    {
+        result = aoc_context(string_result.error, "day_04");
+        goto cleanup;
+    }
+
+    AocString *long_barcode = (AocString *)string_result.string;
+
+    for (;;)
+    {
+        AocResultRead read_result = aoc_reader_read_line(reader);
+        if (read_result.error.status == AOC_EOF)
+            break;
+
+        if (AOC_FAILED(read_result.error))
+        {
+            result = aoc_context(read_result.error, "day_04");
+            goto cleanup;
+        }
+
+        AocError append_result =
+            aoc_string_append(long_barcode, read_result.string->value,
+                              read_result.string->length);
+
+        if (AOC_FAILED(append_result))
+        {
+            result = aoc_context(append_result, "day_04");
+            goto cleanup;
+        }
+    }
+
+    AocError append_result = barcodes_append(barcodes, long_barcode);
+    if (AOC_FAILED(append_result))
+    {
+        result = append_result;
+        goto cleanup;
+    }
+
+    u32 total = 0;
+    u8 instructions[4096] = {0};
+
+    for (usize i = 0; i < barcodes->length; ++i)
+    {
+        Barcode barcode = barcodes->values[i];
+        printf("Barcode ");
+        for (usize n = 0; n < barcode.length; ++n)
+        {
+            printf("%c", char_from_color(barcode.value[n]));
+        }
+        printf(" == ");
+
+        for (u32 instruction_count = 1; instruction_count < 4096;
+             ++instruction_count)
+        {
+            memset(&instructions, 0, 4096);
+            bool match = true;
+            for (usize n = 0; n < barcode.length; ++n)
+            {
+                u8 val = barcode.value[n];
+                if (val == UNK)
+                    continue;
+
+                u8 current_instruction = instructions[n % instruction_count];
+                if (current_instruction == UNK)
+                {
+                    instructions[n % instruction_count] = val;
+                    continue;
+                }
+
+                if (current_instruction != val)
+                {
+                    match = false;
+                    break;
+                }
+            }
+
+            if (match == true)
+            {
+                for (usize n = 0; n < instruction_count; ++n)
+                {
+                    printf("%c", char_from_color(instructions[n]));
+                }
+                printf("\n");
+
+                total += instruction_count;
+                break;
+            }
+        }
+    }
+
+    printf("\nTotal instructions = %i\n", total);
+
+cleanup:
+    barcodes_free(&barcodes);
+
+    return result;
+}

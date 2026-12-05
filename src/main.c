@@ -58,6 +58,9 @@ int main(int argc, char **argv)
     if (args->day == 4 && args->star == 1)
         err = day_04_star_01(reader);
 
+    if (args->day == 4 && args->star == 2)
+        err = day_04_star_02(reader);
+
     int result = 0;
 
 cleanup:
