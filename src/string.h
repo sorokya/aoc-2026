@@ -24,6 +24,7 @@ typedef struct AocResultString
 AOC_MUST_USE AocResultString aoc_string_new(void);
 AOC_MUST_USE AocError aoc_string_append(AocString *string, char *source,
                                         usize length);
+AOC_MUST_USE AocError aoc_string_trim(AocString *string);
 AOC_MUST_USE AocError aoc_string_free(AocString **string_ptr);
 
 #endif

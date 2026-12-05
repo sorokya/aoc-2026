@@ -32,6 +32,8 @@ typedef struct AocResultRead
 
 AOC_MUST_USE AocResultReader aoc_reader_open(const char *path);
 AOC_MUST_USE AocResultRead aoc_reader_read_line(AocReader *reader);
+AOC_MUST_USE AocResultRead aoc_reader_read_till(AocReader *reader,
+                                                char delimiter);
 AOC_MUST_USE AocError aoc_reader_close(AocReader **reader_ptr);
 
 #endif

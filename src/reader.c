@@ -181,6 +181,74 @@ AOC_MUST_USE AocResultRead aoc_reader_read_line(AocReader *reader)
     }
 }
 
+AOC_MUST_USE AocResultRead aoc_reader_read_till(AocReader *reader,
+                                                char delimiter)
+{
+    if (reader == NULL)
+        return aoc_read_err(aoc_errf(AOC_NULL_ARGUMENT,
+                                     "aoc_reader_read_till: reader is NULL"));
+
+    if (reader->line == NULL)
+    {
+        AocResultString result = aoc_string_new();
+        if (AOC_FAILED(result.error))
+            return aoc_read_err(result.error);
+
+        reader->line = (AocString *)result.string;
+    }
+    else
+    {
+        reader->line->length = 0;
+        reader->line->value[0] = '\0';
+    }
+
+    for (;;)
+    {
+        if (reader->position == reader->length)
+        {
+            AocError err = reader_next_chunk(reader);
+            if (AOC_FAILED(err))
+            {
+                if (err.status != AOC_EOF)
+                    return aoc_read_err(err);
+
+                if (reader->line->length > 0)
+                    return aoc_read_ok(reader->line);
+
+                return aoc_read_err(err);
+            }
+        }
+
+        usize start = reader->position;
+
+        while (reader->position < reader->length)
+        {
+            char c = reader->buffer[reader->position];
+            if (c == delimiter)
+                break;
+
+            ++reader->position;
+        }
+
+        usize run_length = reader->position - start;
+        if (run_length > 0)
+        {
+            AocError err = aoc_string_append(
+                reader->line, reader->buffer + start, run_length);
+
+            if (AOC_FAILED(err))
+                return aoc_read_err(err);
+        }
+
+        if (reader->position == reader->length)
+            continue;
+
+        char c = reader->buffer[reader->position++];
+        if (c == delimiter)
+            return aoc_read_ok(reader->line);
+    }
+}
+
 AOC_MUST_USE AocError aoc_reader_close(AocReader **reader_ptr)
 {
     if (reader_ptr == NULL)

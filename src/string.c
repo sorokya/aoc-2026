@@ -2,6 +2,7 @@
 
 #include "error.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -74,6 +75,36 @@ AOC_MUST_USE AocError aoc_string_append(AocString *string, char *source,
     memcpy(string->value + string->length, source, length);
     string->length += length;
     string->value[string->length] = '\0';
+
+    return aoc_ok();
+}
+
+AOC_MUST_USE AocError aoc_string_trim(AocString *string)
+{
+    if (string == NULL || string->value == NULL)
+        return aoc_errf(AOC_NULL_ARGUMENT,
+                        "aoc_string_trim: null string or value");
+
+    usize start = 0;
+    usize end = string->length;
+
+    while (start < end && isspace((unsigned char)string->value[start]))
+    {
+        ++start;
+    }
+
+    while (end > start && isspace((unsigned char)string->value[end - 1]))
+    {
+        --end;
+    }
+
+    usize trimmed_length = end - start;
+
+    if (start > 0)
+        memmove(string->value, string->value + start, trimmed_length);
+
+    string->value[trimmed_length] = '\0';
+    string->length = trimmed_length;
 
     return aoc_ok();
 }
