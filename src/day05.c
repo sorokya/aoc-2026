@@ -57,6 +57,8 @@ static AOC_MUST_USE AocResultMicrowave microwave_ok(Microwave *microwave)
 
 #define MICROWAVE_GROW 10
 #define MAX_PRESSES 3
+#define MAX_VALUE 9999
+#define VALUE_COUNT 10000
 
 static AOC_MUST_USE AocResultMicrowave microwave_new(void)
 {
@@ -437,6 +439,35 @@ static AOC_MUST_USE AocError microwave_apply(Microwave *microwave,
     return aoc_ok();
 }
 
+static AOC_MUST_USE AocError
+microwave_apply_value(Microwave *microwave, u32 value,
+                      const Instruction *instruction, u32 *result)
+{
+    if (microwave == NULL)
+        return aoc_errf(AOC_NULL_ARGUMENT,
+                        "microwave_apply_value: microwave is NULL");
+
+    if (result == NULL)
+        return aoc_errf(AOC_NULL_ARGUMENT,
+                        "microwave_apply_value: result is NULL");
+
+    microwave->value = value;
+
+    i32 written = snprintf(microwave->value_buf, sizeof microwave->value_buf,
+                           "%u", value);
+    if (written < 0 || (usize)written >= sizeof microwave->value_buf)
+        return aoc_errf(AOC_PARSE_FAIL,
+                        "microwave_apply_value: failed to format value");
+
+    AocError apply_result = microwave_apply(microwave, instruction);
+    if (AOC_FAILED(apply_result))
+        return aoc_context(apply_result, "microwave_apply_value");
+
+    *result = microwave->value;
+
+    return aoc_ok();
+}
+
 static AOC_MUST_USE AocError microwave_run(Microwave *microwave,
                                            const usize *buttons, usize length)
 {
@@ -565,6 +596,81 @@ AOC_MUST_USE AocError day_05_star_01(AocReader *reader)
 
 cleanup:
     free(values);
+    microwave_free(&microwave);
+    return result;
+}
+
+AOC_MUST_USE AocError day_05_star_02(AocReader *reader)
+{
+    AocError result = aoc_ok();
+    AocResultMicrowave microwave_result = microwave_new();
+    if (AOC_FAILED(microwave_result.error))
+        return aoc_context(microwave_result.error, "day_05");
+
+    Microwave *microwave = microwave_result.microwave;
+    bool *visited = NULL;
+    u32 *queue = NULL;
+    AocError parse_result = microwave_parse_instructions(microwave, reader);
+    if (AOC_FAILED(parse_result))
+    {
+        result = parse_result;
+        goto cleanup;
+    }
+
+    visited = calloc(VALUE_COUNT, sizeof(bool));
+    if (visited == NULL)
+    {
+        result =
+            aoc_errf(AOC_OOM, "day_05_star_02: failed to allocate visited");
+        goto cleanup;
+    }
+
+    queue = malloc(sizeof(u32) * VALUE_COUNT);
+    if (queue == NULL)
+    {
+        result = aoc_errf(AOC_OOM, "day_05_star_02: failed to allocate queue");
+        goto cleanup;
+    }
+
+    usize head = 0;
+    usize tail = 0;
+    u64 total = 0;
+
+    visited[0] = true;
+    queue[tail++] = 0;
+
+    while (head < tail)
+    {
+        u32 value = queue[head++];
+        total += value;
+
+        for (usize i = 0; i < microwave->instruction_length; ++i)
+        {
+            u32 next = 0;
+            AocError apply_result = microwave_apply_value(
+                microwave, value, &microwave->instructions[i], &next);
+            if (AOC_FAILED(apply_result))
+            {
+                result = apply_result;
+                goto cleanup;
+            }
+
+            if (next > MAX_VALUE)
+                continue;
+
+            if (!visited[next])
+            {
+                visited[next] = true;
+                queue[tail++] = next;
+            }
+        }
+    }
+
+    printf("Answer: %llu\n", (unsigned long long)total);
+
+cleanup:
+    free(queue);
+    free(visited);
     microwave_free(&microwave);
     return result;
 }
